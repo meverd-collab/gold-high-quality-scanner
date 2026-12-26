@@ -147,7 +147,7 @@ def build_report(all_markets,active_markets,outcomes,scan_time_ms:int,output_pat
       ["all_exchange_spot_markets_returned",len(all_markets)],["active_spot_market_pairs",len(active_markets)],
       ["unique_base_assets_in_active_markets",len({m.get("base") for m in active_markets if m.get("base")})],
       ["pairs_with_history_and_current_bar_analyzed",len(analyzed)],
-      ["pairs_warmup_only_200_to_202_closed_bars",len(warmup)],["pairs_below_200_closed_bars",len(below)],
+      ["pairs_warmup_only",len(warmup)],["pairs_below_minimum_closed_bars",len(below)],
       ["pairs_without_current_daily_bar",len(no_current)],["pairs_with_data_or_api_errors",len(errors)],
       ["pairs_not_yet_analyzed",len(active_markets)-len(outcomes)],
       ["closed_daily_candles_target",TARGET_CLOSED],["minimum_closed_daily_candles",MIN_CLOSED],
@@ -155,7 +155,7 @@ def build_report(all_markets,active_markets,outcomes,scan_time_ms:int,output_pat
       ["signal_categories",28],["timeframe","1d"],["win_rate_filter_percent",40],
       ["freshness_closed_daily_bars",2],["api_keys_required",False],["private_endpoints_used",False],
       ["orders_placed",False],["market_filter","tradable=true and suspended is not true"],
-      ["strategy_engine","Shared ichimoku_scanner.engine.analyze_symbol; unchanged"],
+      ["strategy_engine","meverd_scanner.gold_strategy.analyze_symbol"],
       ["history_note","Up to 5,000 closed UTC daily candles plus the current forming daily candle."]]
     for row in metrics: summary.append(row)
 
