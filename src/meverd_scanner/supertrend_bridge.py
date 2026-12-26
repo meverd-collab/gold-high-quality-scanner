@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from math import isfinite
+import os
 from typing import Any
 
 
@@ -22,10 +23,20 @@ def _ema(values: list[float], period: int) -> list[float]:
     if period < 1 or len(values) < period:
         return out
     alpha = 2.0 / (period + 1.0)
-    seed = sum(values[:period]) / period
-    out[period - 1] = seed
+    start = None
+    for candidate in range(0, len(values) - period + 1):
+        if all(isfinite(values[j]) for j in range(candidate, candidate + period)):
+            start = candidate
+            break
+    if start is None:
+        return out
+    seed_index = start + period - 1
+    seed = sum(values[start:seed_index + 1]) / period
+    out[seed_index] = seed
     prev = seed
-    for i in range(period, len(values)):
+    for i in range(seed_index + 1, len(values)):
+        if not isfinite(values[i]):
+            continue
         prev = alpha * values[i] + (1.0 - alpha) * prev
         out[i] = prev
     return out
@@ -56,7 +67,7 @@ def _indicators(candles: list[Candle], ema_fast: int, ema_slow: int,
     macd = [a - b if isfinite(a) and isfinite(b) else float("nan")
             for a, b in zip(macd_fast_line, macd_slow_line)]
     # MT5 iMACD signal buffer is an EMA of the MACD main line.
-    macd_sig = _ema([0.0 if not isfinite(x) else x for x in macd], macd_signal)
+    macd_sig = _ema(macd, macd_signal)
     gains = [0.0] * len(candles)
     losses = [0.0] * len(candles)
     tr = [0.0] * len(candles)
@@ -116,14 +127,14 @@ def _resolve(entry_idx: int, direction: int, sl: float, tp: float,
 
 def analyze_symbol(symbol: str, candles: list[Candle], min_wr: float = 40.0,
                    stats_n: int = 100, fresh_bars: int = 2,
-                   direction: str = "BOTH", one_trade: bool = True,
+                   direction: str | None = None, one_trade: bool = True,
                    min_bars_between: int = 5) -> dict[str, Any]:
     """Mirror the supplied MQL5 signal, entry, sequencing, resolution and WR rules."""
     if len(candles) < 300:
         raise ValueError(f"{symbol}: requires at least 300 bars including current reference bar")
     if stats_n < 1:
         raise ValueError("stats_n must be >= 1")
-    if direction not in {"BOTH", "BUY", "SELL"}:
+    direction = (direction or os.environ.get("GHQ_DIRECTION", "BUY")).strip().upper()\n    if direction not in {"BOTH", "BUY", "SELL"}:
         raise ValueError("direction must be BOTH, BUY, or SELL")
     for c in candles:
         vals = (c.open, c.high, c.low, c.close)
@@ -219,7 +230,7 @@ def analyze_symbol(symbol: str, candles: list[Candle], min_wr: float = 40.0,
         latest = latest_by_side.get(side)
         latest_obj = None
         if latest:
-            state = "OPEN" if latest["result"] == 0 else ("TP" if latest["result"] > 0 else "SL")
+            state = ("ENTER" if latest["signal_index"] == last else "OPEN") if latest["result"] == 0 else ("TP" if latest["result"] > 0 else "SL")
             latest_obj = {**latest, "state": state}
         selected_stats = traded_stats
         qualified = bool(latest_obj and latest_obj["bars_ago"] <= fresh_bars
