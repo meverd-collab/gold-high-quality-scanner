@@ -14,7 +14,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
-from ..supertrend_bridge import Candle, analyze_symbol
+from ..gold_strategy import Candle, analyze_symbol
 
 API = "https://pro.bit24.cash/api/v3"
 MARKETS_URL = f"{API}/markets"
@@ -296,7 +296,7 @@ def build_report(all_markets, active_markets, outcomes, scan_time_s: int, output
         ["orders_placed", False],
         ["active_market_rule", "bot_order_status.index=1 or name=فعال; margin status is not used"],
         ["strategy_engine", "Shared ichimoku_scanner.engine.analyze_symbol; unchanged"],
-        ["history_note", "Up to 2,000 closed UTC daily candles plus the current forming daily candle."],
+        ["history_note", "Up to 5,000 closed UTC daily candles plus the current forming daily candle."],
     ]
     for row in metrics:
         summary.append(row)
