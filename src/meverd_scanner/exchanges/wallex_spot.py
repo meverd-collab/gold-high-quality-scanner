@@ -20,8 +20,8 @@ API = "https://api.wallex.ir"
 MARKETS_URL = f"{API}/v1/markets"
 HISTORY_URL = f"{API}/v1/udf/history"
 DAY = 86400
-TARGET_CLOSED = 2000
-MIN_CLOSED = 200
+TARGET_CLOSED = 5000
+MIN_CLOSED = 300
 MAX_WORKERS = 2
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "reports"
@@ -195,7 +195,7 @@ def build_report(all_markets, scan_markets, outcomes, now_s, path):
         ["minimum_closed_daily_candles", MIN_CLOSED],
         ["total_historical_signal_events", signal_events],
         ["qualified_signal_rows", qualified],
-        ["signal_categories", 28], ["timeframe", "1d"],
+        ["signal_categories", 2], ["timeframe", "1d"],
         ["win_rate_filter_percent", 40], ["freshness_closed_daily_bars", 2],
         ["api_keys_required", False], ["private_endpoints_used", False],
         ["orders_placed", False],
@@ -292,7 +292,7 @@ def run():
                     "quote": market.get("quoteAsset", ""), "status": "ERROR",
                     "closed": 0, "raw": 0, "result": None, "error": str(exc)})
             done = len(outcomes)
-            if done == 1 or done % 10 == 0 or done == len(scan_markets):
+            if done == 1 or done % 25 == 0 or done == len(scan_markets):
                 latest = outcomes[-1]
                 print(json.dumps({"stage": "market_scan_progress", "completed": done,
                     "total": len(scan_markets), "last_pair": latest["pair"],
@@ -313,7 +313,7 @@ def run():
         "api_keys_required": False, "private_endpoints_used": False, "orders_placed": False}
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     if summary["pairs_analyzed"] == 0:
-        raise RuntimeError("No Wallex market reached Ichimoku analysis; inspect Scan_Diagnostics")
+        raise RuntimeError("No Wallex market reached Gold High Quality analysis; inspect Scan_Diagnostics")
     return summary
 
 
