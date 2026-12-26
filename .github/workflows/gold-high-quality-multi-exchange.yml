@@ -1,0 +1,62 @@
+name: Gold High Quality Multi-Exchange Scan
+
+on:
+  workflow_dispatch:
+    inputs:
+      kifpool: { description: "Scan Kifpool", required: false, type: boolean, default: false }
+      bit24: { description: "Scan Bit24", required: false, type: boolean, default: false }
+      bitpin: { description: "Scan Bitpin", required: false, type: boolean, default: false }
+      nobitex: { description: "Scan Nobitex", required: false, type: boolean, default: false }
+      ompfinex: { description: "Scan OMPFinex", required: false, type: boolean, default: false }
+      tabdeal: { description: "Scan Tabdeal", required: false, type: boolean, default: false }
+      wallex: { description: "Scan Wallex", required: false, type: boolean, default: false }
+      direction:
+        description: "Signal direction filter"
+        required: true
+        type: choice
+        options: [BUY, SELL, BOTH]
+        default: BUY
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gold-high-quality-manual-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+      GHQ_DIRECTION: ${{ inputs.direction }}
+      GHQ_EXCHANGES: ${{ (inputs.kifpool && 'kifpool,' || '') }}${{ (inputs.bit24 && 'bit24,' || '') }}${{ (inputs.bitpin && 'bitpin,' || '') }}${{ (inputs.nobitex && 'nobitex,' || '') }}${{ (inputs.ompfinex && 'ompfinex,' || '') }}${{ (inputs.tabdeal && 'tabdeal,' || '') }}${{ (inputs.wallex && 'wallex' || '') }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+      - name: Validate selection
+        run: |
+          if [ -z "$GHQ_EXCHANGES" ]; then
+            echo "Select at least one exchange before starting the scan."
+            exit 1
+          fi
+          echo "Selected exchanges: $GHQ_EXCHANGES"
+          echo "Direction: $GHQ_DIRECTION"
+      - name: Run selected exchanges sequentially
+        run: python -m meverd_scanner.run_selected
+      - name: Upload Excel reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gold-high-quality-reports-${{ github.run_number }}
+          path: reports/*.xlsx
+          if-no-files-found: warn
+          retention-days: 30
