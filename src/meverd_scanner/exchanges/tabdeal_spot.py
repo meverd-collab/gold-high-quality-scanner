@@ -96,7 +96,8 @@ def read_existing_tabdeal_list():
     source = ROOT / "data/input/symbols_607.txt"
     symbols = []
     seen = set()
-    if not source.exists():\n        return []  # This scanner discovers Tabdeal markets from the exchange, not a user watchlist.
+    if not source.exists():
+        return []  # This scanner discovers Tabdeal markets from the exchange, not a user watchlist.
     for line in source.read_text(encoding="utf-8-sig").splitlines():
         value = line.strip().upper()
         if not value or value.startswith("#") or value in seen:
