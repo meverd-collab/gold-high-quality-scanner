@@ -1,4 +1,4 @@
-from meverd_scanner.supertrend_bridge import Candle, _resolve, analyze_symbol
+from meverd_scanner.gold_strategy import Candle, _resolve, analyze_symbol
 
 def candle(i, o, h, low, c):
     day = 86_400_000
