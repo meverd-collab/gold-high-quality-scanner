@@ -82,6 +82,11 @@ def run() -> dict[str, Any]:
         try:
             module = importlib.import_module(f"meverd_scanner.exchanges.{module_name}")
             summary = module.run() or {}
+            error_count = int(summary.get("errors", 0) or 0)
+            not_processed = int(summary.get("not_processed", summary.get("pairs_not_yet_analyzed", 0)) or 0)
+            analyzed_count = int(summary.get("analyzed", summary.get("pairs_analyzed", 0)) or 0)
+            if error_count or not_processed or analyzed_count == 0:
+                state = "PARTIAL"
         except Exception as exc:
             state, error = "PARTIAL_OR_FAILED", f"{type(exc).__name__}: {exc}"
             print(json.dumps({"stage":"exchange_error","exchange":label,"error":error}), flush=True)
