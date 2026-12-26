@@ -20,8 +20,8 @@ API = "https://api.ompfinex.com"
 MARKETS_URL = f"{API}/v2/market"
 HISTORY_URL = f"{API}/v2/udf/real/history"
 DAY = 86400
-TARGET_CLOSED = 2000
-MIN_CLOSED = 200
+TARGET_CLOSED = 5000
+MIN_CLOSED = 300
 MAX_WORKERS = 2
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "reports"
@@ -211,14 +211,14 @@ def build_report(all_markets, scan_markets, outcomes, now_s, path):
         ["minimum_closed_daily_candles", MIN_CLOSED],
         ["total_historical_signal_events", signal_events],
         ["qualified_signal_rows", qualified],
-        ["signal_categories", 28], ["timeframe", "1d"],
+        ["signal_categories", 2], ["timeframe", "1d"],
         ["win_rate_filter_percent", 40], ["freshness_closed_daily_bars", 2],
         ["api_keys_required", False], ["private_endpoints_used", False],
         ["orders_placed", False],
         ["market_status_note", "Only status=LISTED markets are included; if isVisible is supplied, it must be true."],
         ["price_unit_note", "OMPFinex UDF IRT candles are scaled from Toman to Rial before analysis; USDT prices remain unchanged. Live ticker snapshot prices are used as-is in the market quote unit."],
         ["entry_reference_note", "If a forming daily candle is unavailable, the latest market ticker price is used only as a labelled live entry-price snapshot; it is not represented as the daily candle open."],
-        ["history_note", "Up to 2,000 closed UTC daily candles plus the current forming candle are requested per market."],
+        ["history_note", "Up to 5,000 closed UTC daily candles plus the current forming candle are requested per market."],
     ]
     summary.append(["Metric", "Value"])
     for row in metrics:
@@ -311,7 +311,7 @@ def run():
                     "result": None, "error": str(exc),
                 })
             done = len(outcomes)
-            if done == 1 or done % 10 == 0 or done == len(scan_markets):
+            if done == 1 or done % 25 == 0 or done == len(scan_markets):
                 latest = outcomes[-1]
                 print(json.dumps({
                     "stage": "market_scan_progress", "completed": done, "total": len(scan_markets),
@@ -339,7 +339,7 @@ def run():
     }
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     if summary["pairs_analyzed"] == 0:
-        raise RuntimeError("No OMPFinex Spot pair reached the Ichimoku analysis stage; inspect Scan_Diagnostics")
+        raise RuntimeError("No OMPFinex Spot pair reached the Gold High Quality analysis stage; inspect Scan_Diagnostics")
     return summary
 
 
