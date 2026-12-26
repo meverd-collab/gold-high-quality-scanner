@@ -20,8 +20,8 @@ API = "https://pro.bit24.cash/api/v3"
 MARKETS_URL = f"{API}/markets"
 CANDLES_URL = f"{API}/markets/ohclv"
 DAY = 86400
-TARGET_CLOSED = 2000
-MIN_CLOSED = 200
+TARGET_CLOSED = 5000
+MIN_CLOSED = 300
 MAX_WORKERS = 2
 PAGE_SIZE = 100
 ROOT = Path(__file__).resolve().parents[3]
@@ -167,10 +167,10 @@ def parse_candle_rows(payload, now_s: int):
 
 
 def fetch_all_history(base: str, quote: str, now_s: int):
-    """Split the requested 2,000-day window into two bounded read-only GET ranges."""
+    """Split the requested 5,000-day window into two bounded read-only GET ranges."""
     day_start = (now_s // DAY) * DAY
     start = day_start - (TARGET_CLOSED + 3) * DAY
-    midpoint = day_start - 1000 * DAY
+    midpoint = day_start - (TARGET_CLOSED // 2) * DAY
     combined = {}
     ranges = ((start, midpoint - 1), (midpoint, now_s))
     requests = 0
@@ -287,7 +287,7 @@ def build_report(all_markets, active_markets, outcomes, scan_time_s: int, output
         ["minimum_closed_daily_candles", MIN_CLOSED],
         ["total_historical_signal_events", signal_events],
         ["qualified_signal_rows", qualified_count],
-        ["signal_categories", 28],
+        ["signal_categories", 2],
         ["timeframe", "1d"],
         ["win_rate_filter_percent", 40],
         ["freshness_closed_daily_bars", 2],
@@ -422,7 +422,7 @@ def run():
         "all_spot_market_pairs": len(all_markets),
         "active_spot_pairs": len(active_markets),
         "pairs_selected_for_scan": len(selected_markets),
-        "strategy_engine": "shared_unchanged",
+        "strategy_engine": "Gold_High_Quality_strategy",
         "live_data_mode": "public_read_only",
     }, ensure_ascii=False), flush=True)
 
@@ -441,7 +441,7 @@ def run():
                     "result": None, "error": str(exc),
                 })
             done = len(outcomes)
-            if done == 1 or done % 10 == 0 or done == len(selected_markets):
+            if done == 1 or done % 25 == 0 or done == len(selected_markets):
                 last = outcomes[-1]
                 print(json.dumps({
                     "stage": "market_scan_progress", "completed": done,
@@ -473,7 +473,7 @@ def run():
     }
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     if summary["pairs_analyzed"] == 0:
-        raise RuntimeError("No Bit24 Spot pair reached Ichimoku analysis; inspect Scan_Diagnostics")
+        raise RuntimeError("No Bit24 Spot pair reached Gold High Quality analysis; inspect Scan_Diagnostics")
     return summary
 
 
