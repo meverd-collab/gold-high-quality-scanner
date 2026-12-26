@@ -190,8 +190,8 @@ def analyze_symbol(symbol: str, candles: list[Candle], min_wr: float = 40.0,
         tp = c.close + reward if direction_i > 0 else c.close - reward
         outcome, end_idx = _resolve(entry_idx, direction_i, sl, tp, candles)
         taken = (not one_trade) or entry_idx > busy_end
-        if taken and one_trade and outcome != 0:
-            busy_end = end_idx
+        if taken and one_trade:
+            busy_end = (10**12 if outcome == 0 else end_idx)
         item = {
             "category": f"Gold High Quality {side.title()}",
             "direction": side,
