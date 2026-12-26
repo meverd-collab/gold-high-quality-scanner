@@ -19,8 +19,8 @@ from ..supertrend_bridge import Candle, analyze_symbol
 API = "https://api1.tabdeal.org/r/api/v1"
 CHART = "https://api-web.tabdeal.org/r/plots/history/"
 DAY = 86400
-TARGET_CLOSED = 2000
-MIN_CLOSED = 200
+TARGET_CLOSED = 5000
+MIN_CLOSED = 300
 MAX_WORKERS = 3
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "reports"
@@ -96,7 +96,7 @@ def read_existing_tabdeal_list():
     source = ROOT / "data/input/symbols_607.txt"
     symbols = []
     seen = set()
-    for line in source.read_text(encoding="utf-8-sig").splitlines():
+    if not source.exists():\n        return []  # This scanner discovers Tabdeal markets from the exchange, not a user watchlist.\n    for line in source.read_text(encoding="utf-8-sig").splitlines():
         value = line.strip().upper()
         if not value or value.startswith("#") or value in seen:
             continue
@@ -123,7 +123,7 @@ def fetch_market_history(market: dict, server_time_ms: int):
     pair = market_key(market)
     if not pair or "_" not in pair:
         raise RuntimeError(f"Invalid Tabdeal market symbol: {pair!r}")
-    # Ask for a little more than 2,000 days so closed bars plus today's forming bar fit.
+    # Ask for a little more than 5,000 days so closed bars plus today's forming bar fit.
     end = server_time_ms // 1000
     start = end - (TARGET_CLOSED + 5) * DAY
     payload = get_json(
@@ -219,7 +219,7 @@ def build_report(all_markets, active_markets, outcomes, existing_symbols, server
         ["minimum_closed_daily_candles", MIN_CLOSED],
         ["total_historical_signal_events", signal_events],
         ["qualified_signal_rows", qualified],
-        ["signal_categories", 28],
+        ["signal_categories", 2],
         ["timeframe", "1d"],
         ["win_rate_filter_percent", 40],
         ["freshness_closed_daily_bars", 2],
@@ -325,7 +325,7 @@ def run():
                     "status": "ERROR", "closed": 0, "raw": 0, "result": None, "error": str(exc),
                 })
             done = len(outcomes)
-            if done == 1 or done % 10 == 0 or done == len(active):
+            if done == 1 or done % 25 == 0 or done == len(active):
                 latest = outcomes[-1]
                 print(json.dumps({
                     "stage": "market_scan_progress", "completed": done, "total": len(active),
@@ -351,7 +351,7 @@ def run():
     }
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     if summary["pairs_analyzed"] == 0:
-        raise RuntimeError("No Tabdeal Spot pair reached the Ichimoku analysis stage; inspect Scan_Diagnostics")
+        raise RuntimeError("No Tabdeal Spot pair reached the Gold High Quality analysis stage; inspect Scan_Diagnostics")
     return summary
 
 
