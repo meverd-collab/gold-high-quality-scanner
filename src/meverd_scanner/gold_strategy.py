@@ -134,7 +134,8 @@ def analyze_symbol(symbol: str, candles: list[Candle], min_wr: float = 40.0,
         raise ValueError(f"{symbol}: requires at least 300 bars including current reference bar")
     if stats_n < 1:
         raise ValueError("stats_n must be >= 1")
-    direction = (direction or os.environ.get("GHQ_DIRECTION", "BUY")).strip().upper()\n    if direction not in {"BOTH", "BUY", "SELL"}:
+    direction = (direction or os.environ.get("GHQ_DIRECTION", "BUY")).strip().upper()
+    if direction not in {"BOTH", "BUY", "SELL"}:
         raise ValueError("direction must be BOTH, BUY, or SELL")
     for c in candles:
         vals = (c.open, c.high, c.low, c.close)
