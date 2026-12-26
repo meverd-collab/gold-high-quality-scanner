@@ -20,8 +20,8 @@ API = "https://apiv2.nobitex.ir"
 STATS_URL = f"{API}/market/stats"
 HISTORY_URL = f"{API}/market/udf/history"
 DAY = 86400
-TARGET_CLOSED = 2000
-MIN_CLOSED = 200
+TARGET_CLOSED = 5000
+MIN_CLOSED = 300
 MAX_WORKERS = 2
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "reports"
@@ -128,7 +128,7 @@ def parse_daily_rows(payload, now_s: int):
 
 
 def fetch_all_history(pair: str, now_s: int):
-    """Read up to 2,000 closed daily bars plus today's forming bar.
+    """Read up to 5,000 closed daily bars plus today's forming bar.
 
     Nobitex documents a maximum of 500 OHLC rows per page. Fetch pages
     sequentially, then deduplicate/sort by timestamp before classifying bars.
@@ -234,7 +234,7 @@ def build_report(all_markets, scan_markets, outcomes, now_s, path):
         ["minimum_closed_daily_candles", MIN_CLOSED],
         ["total_historical_signal_events", signal_events],
         ["qualified_signal_rows", qualified],
-        ["signal_categories", 28], ["timeframe", "1d"],
+        ["signal_categories", 2], ["timeframe", "1d"],
         ["win_rate_filter_percent", 40], ["freshness_closed_daily_bars", 2],
         ["api_keys_required", False], ["private_endpoints_used", False],
         ["orders_placed", False],
@@ -334,7 +334,7 @@ def run():
                     "result": None, "error": str(exc),
                 })
             done = len(outcomes)
-            if done == 1 or done % 10 == 0 or done == len(scan_markets):
+            if done == 1 or done % 25 == 0 or done == len(scan_markets):
                 latest = outcomes[-1]
                 print(json.dumps({
                     "stage": "market_scan_progress", "completed": done, "total": len(scan_markets),
@@ -362,7 +362,7 @@ def run():
     }
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     if summary["pairs_analyzed"] == 0:
-        raise RuntimeError("No Nobitex Spot pair reached the Ichimoku analysis stage; inspect Scan_Diagnostics")
+        raise RuntimeError("No Nobitex Spot pair reached the Gold High Quality analysis stage; inspect Scan_Diagnostics")
     return summary
 
 
