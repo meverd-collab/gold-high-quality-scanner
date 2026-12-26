@@ -1,4 +1,4 @@
-"""Read-only full-universe Tabdeal Spot daily Ichimoku scan."""
+"""Read-only full-universe Tabdeal Spot daily Gold High Quality scan."""
 from __future__ import annotations
 
 import json
@@ -14,7 +14,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
-from ..supertrend_bridge import Candle, analyze_symbol
+from ..gold_strategy import Candle, analyze_symbol
 
 API = "https://api1.tabdeal.org/r/api/v1"
 CHART = "https://api-web.tabdeal.org/r/plots/history/"
