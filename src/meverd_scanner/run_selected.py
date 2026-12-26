@@ -20,9 +20,11 @@ EXCHANGES = {
     "wallex": ("Wallex", "wallex_spot"),
 }
 
-def latest_report(label: str):
-    files = sorted(REPORTS.glob(f"MEVERD_{label}_Spot_Full_Universe_Scan_*.xlsx"),
-                   key=lambda p: p.stat().st_mtime)
+def latest_report(label: str, not_before_ns: int | None = None):
+    files = list(REPORTS.glob(f"MEVERD_{label}_Spot_Full_Universe_Scan_*.xlsx"))
+    if not_before_ns is not None:
+        files = [p for p in files if p.stat().st_mtime_ns >= not_before_ns]
+    files.sort(key=lambda p: p.stat().st_mtime_ns)
     return files[-1] if files else None
 
 def collect_rows(reports, sheet_name):
@@ -78,6 +80,7 @@ def run() -> dict[str, Any]:
         label, module_name = EXCHANGES[key]
         print(json.dumps({"stage":"exchange_started","exchange":label,
                           "direction_filter":direction,"read_only":True}), flush=True)
+        scan_started_ns = __import__("time").time_ns()
         summary, error, state = {}, "", "SUCCESS"
         try:
             module = importlib.import_module(f"meverd_scanner.exchanges.{module_name}")
@@ -90,7 +93,9 @@ def run() -> dict[str, Any]:
         except Exception as exc:
             state, error = "PARTIAL_OR_FAILED", f"{type(exc).__name__}: {exc}"
             print(json.dumps({"stage":"exchange_error","exchange":label,"error":error}), flush=True)
-        report = latest_report(label)
+        # Only collect a workbook produced or modified by this invocation.
+        # A failed adapter must never silently contribute a stale workbook.
+        report = latest_report(label, not_before_ns=scan_started_ns)
         reports.append((label, report, summary))
         discovered = next((summary[k] for k in ("all_markets_returned","all_spot_markets",
             "all_exchange_markets","all_market_pairs_returned","markets_discovered") if k in summary), "")
