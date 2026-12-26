@@ -27,8 +27,8 @@ CURRENCIES_URL = f"{API}/api/spot/currencies"
 SEARCH_URL = f"{API}/api/udf/search"
 HISTORY_URL = f"{API}/api/udf/history"
 DAY = 86400
-TARGET_CLOSED = 2000
-MIN_CLOSED = 200
+TARGET_CLOSED = 5000
+MIN_CLOSED = 300
 MAX_WORKERS = 6  # History scan concurrency; discovery is deliberately serialized.
 DISCOVERY_WORKERS = 1
 REQUEST_TIMEOUT_SECONDS = 20
@@ -329,7 +329,7 @@ def build_report(all_markets, active_markets, outcomes, scan_time_s: int, output
         ["minimum_closed_daily_candles", MIN_CLOSED],
         ["total_historical_signal_events", signal_events],
         ["qualified_signal_rows", qualified_count],
-        ["signal_categories", 28],
+        ["signal_categories", 2],
         ["timeframe", "1d"],
         ["win_rate_filter_percent", 40],
         ["freshness_closed_daily_bars", 2],
@@ -338,7 +338,7 @@ def build_report(all_markets, active_markets, outcomes, scan_time_s: int, output
         ["orders_placed", False],
         ["listing_rule", "UDF search result with exchange=kifpool and type=crypto; trading availability is not separately exposed"],
         ["strategy_engine", "Shared ichimoku_scanner.engine.analyze_symbol; unchanged"],
-        ["history_note", "Up to 2,000 closed UTC daily candles plus the current forming daily candle."],
+        ["history_note", "Up to 5,000 closed UTC daily candles plus the current forming daily candle."],
     ]
     for row in metrics:
         summary.append(row)
@@ -478,7 +478,7 @@ def run():
         "pairs_selected_for_scan": len(listed_markets),
         "history_workers": MAX_WORKERS,
         "checkpoint_every_completed_pairs": CHECKPOINT_EVERY,
-        "strategy_engine": "shared_unchanged",
+        "strategy_engine": "Gold_High_Quality_strategy",
         "live_data_mode": "public_read_only",
         "market_status_note": "UDF search listing; explicit tradable status is not exposed by this API",
     }, ensure_ascii=False), flush=True)
