@@ -13,8 +13,8 @@ API = "https://api.bitpin.org/api/v1/mkt"
 MARKETS_URL = f"{API}/markets/"
 CANDLES_URL = f"{API}/candles/"
 DAY = 86400
-TARGET_CLOSED = 2000
-MIN_CLOSED = 200
+TARGET_CLOSED = 5000
+MIN_CLOSED = 300
 MAX_WORKERS = 3
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "reports"
@@ -156,7 +156,7 @@ def build_report(all_markets,active_markets,outcomes,scan_time_ms:int,output_pat
       ["freshness_closed_daily_bars",2],["api_keys_required",False],["private_endpoints_used",False],
       ["orders_placed",False],["market_filter","tradable=true and suspended is not true"],
       ["strategy_engine","Shared ichimoku_scanner.engine.analyze_symbol; unchanged"],
-      ["history_note","Up to 2,000 closed UTC daily candles plus the current forming daily candle."]]
+      ["history_note","Up to 5,000 closed UTC daily candles plus the current forming daily candle."]]
     for row in metrics: summary.append(row)
 
     market_ws=wb.create_sheet("Exchange_Market_List")
@@ -227,7 +227,7 @@ def run():
     if not active_markets: raise RuntimeError("Bitpin returned no active/tradable Spot markets")
     now_ms=int(datetime.now(timezone.utc).timestamp()*1000)
     print(json.dumps({"stage":"market_universe_loaded","all_spot_market_pairs":len(all_markets),
-      "active_spot_pairs":len(active_markets),"strategy_engine":"shared_unchanged",
+      "active_spot_pairs":len(active_markets),"strategy_engine":"Gold_High_Quality_strategy",
       "live_data_mode":"public_read_only"},ensure_ascii=False),flush=True)
     outcomes=[]
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
@@ -240,7 +240,7 @@ def run():
                   "quote":str(market.get("quote") or "").upper(),"status":"ERROR","closed":0,"raw":0,
                   "result":None,"error":str(exc)})
             done=len(outcomes)
-            if done==1 or done%10==0 or done==len(active_markets):
+            if done==1 or done%25==0 or done==len(active_markets):
                 last=outcomes[-1]
                 print(json.dumps({"stage":"market_scan_progress","completed":done,
                   "total":len(active_markets),"last_symbol":last["symbol"],
@@ -260,7 +260,7 @@ def run():
       "api_keys_required":False,"private_endpoints_used":False,"orders_placed":False}
     print(json.dumps(summary,ensure_ascii=False,indent=2))
     if summary["pairs_analyzed"]==0:
-        raise RuntimeError("No Bitpin Spot pair reached Ichimoku analysis; inspect Scan_Diagnostics")
+        raise RuntimeError("No Bitpin Spot pair reached Gold High Quality analysis; inspect Scan_Diagnostics")
     return summary
 
 if __name__=="__main__":
