@@ -152,7 +152,7 @@ def build_report(all_markets,active_markets,outcomes,scan_time_ms:int,output_pat
       ["pairs_not_yet_analyzed",len(active_markets)-len(outcomes)],
       ["closed_daily_candles_target",TARGET_CLOSED],["minimum_closed_daily_candles",MIN_CLOSED],
       ["total_historical_signal_events",signal_events],["qualified_signal_rows",qualified_count],
-      ["signal_categories",28],["timeframe","1d"],["win_rate_filter_percent",40],
+      ["signal_categories",2],["timeframe","1d"],["win_rate_filter_percent",40],
       ["freshness_closed_daily_bars",2],["api_keys_required",False],["private_endpoints_used",False],
       ["orders_placed",False],["market_filter","tradable=true and suspended is not true"],
       ["strategy_engine","meverd_scanner.gold_strategy.analyze_symbol"],
