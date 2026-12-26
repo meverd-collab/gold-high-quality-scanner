@@ -135,23 +135,12 @@ def fetch_market_history(market: dict, now_s: int):
     base, quote = market.get("baseAsset", ""), market.get("quoteAsset", "")
     entry_reference = "CURRENT_DAILY_BAR_OPEN"
     if current is None:
-        # The UDF feed may expose only completed daily candles. Use the market
-        # ticker snapshot as an explicitly labelled entry-price proxy; never
-        # pretend it is the open of a forming daily candle.
-        try:
-            snapshot_price = float(market.get("price"))
-        except (TypeError, ValueError, OverflowError):
-            snapshot_price = 0.0
-        if math.isfinite(snapshot_price) and snapshot_price > 0 and closed:
-            synthetic_time = int(closed[-1][0]) + DAY
-            current = [synthetic_time, snapshot_price, snapshot_price,
-                       snapshot_price, snapshot_price, 0.0]
-            entry_reference = "LIVE_MARKET_PRICE_SNAPSHOT"
-        else:
-            return {"pair":pair,"chart_symbol":chart_symbol,"base":base,"quote":quote,"status":"NO_CURRENT_BAR",
-                    "closed":len(closed),"raw":raw_count,"pages":requests_read,"result":None,
-                    "entry_reference":"UNAVAILABLE",
-                    "error":"No forming daily candle and no valid positive market ticker price for an entry reference"}
+        # Exact next-bar-open entry requires the exchange's current daily bar.
+        # A ticker snapshot is not a substitute for that bar's OPEN.
+        return {"pair":pair,"chart_symbol":chart_symbol,"base":base,"quote":quote,"status":"NO_CURRENT_BAR",
+                "closed":len(closed),"raw":raw_count,"pages":requests_read,"result":None,
+                "entry_reference":"UNAVAILABLE",
+                "error":"No forming daily candle; exact next-bar-open entry cannot be reconstructed"}
     if len(closed) < MIN_CLOSED:
         return {"pair":pair,"chart_symbol":chart_symbol,"base":base,"quote":quote,"status":"BELOW_MIN_HISTORY",
                 "closed":len(closed),"raw":raw_count,"pages":requests_read,"result":None,
