@@ -20,11 +20,11 @@ Kifpool, Bit24, Bitpin, Nobitex, OMPFinex, Tabdeal and Wallex. Binance is exclud
 - 5,000 daily closed candles requested; 300 minimum
 
 ## Running
-Use **Actions → Gold High Quality Multi-Exchange Scan → Run workflow**. Select one or more exchanges and the direction. Selected exchanges run sequentially. The workflow is manual-only; no schedule is configured.
+Use **Actions → Gold High Quality Multi-Exchange Scan → Run workflow**. Select one or more exchanges and the direction. Unit tests run first; selected exchanges then run sequentially. The workflow is manual-only; no schedule is configured.
 
 ## Safety and limitations
 - Public market-data GET requests only; no API keys, private endpoints, trading functions, or order submission.
 - Binance is excluded.
 - Fees, spread and slippage are not included in the source strategy.
 - Exchange APIs may return less than 5,000 candles or omit a current daily candle; these cases are reported, not silently replaced with synthetic bars.
-- No live workflow has been run as part of project setup.
+- A successful Wallex-only live scan has been completed. This validates the exchange-data path and report generation, not profitability or exact numerical parity with MetaTrader indicator buffers.
