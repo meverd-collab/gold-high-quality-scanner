@@ -1,6 +1,6 @@
 """Sequential manual coordinator for selected public-data exchange scans."""
 from __future__ import annotations
-import importlib, json, os
+import importlib, json, os, time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -80,7 +80,7 @@ def run() -> dict[str, Any]:
         label, module_name = EXCHANGES[key]
         print(json.dumps({"stage":"exchange_started","exchange":label,
                           "direction_filter":direction,"read_only":True}), flush=True)
-        scan_started_ns = __import__("time").time_ns()
+        scan_started_ns = time.time_ns()
         summary, error, state = {}, "", "SUCCESS"
         try:
             module = importlib.import_module(f"meverd_scanner.exchanges.{module_name}")
