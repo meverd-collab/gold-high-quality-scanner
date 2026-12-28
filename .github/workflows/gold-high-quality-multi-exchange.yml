@@ -16,6 +16,12 @@ on:
         type: choice
         options: [BUY, SELL, BOTH]
         default: BUY
+      execution_mode:
+        description: "Choose offline tests only or a live read-only market scan."
+        required: true
+        type: choice
+        options: [offline, live]
+        default: live
 
 permissions:
   contents: read
@@ -55,9 +61,13 @@ jobs:
           echo "Selected exchanges: $GHQ_EXCHANGES"
           echo "Direction: $GHQ_DIRECTION"
       - name: Run selected exchanges sequentially
+        if: inputs.execution_mode == 'live'
         run: python -m meverd_scanner.run_selected
+      - name: Confirm offline-only execution
+        if: inputs.execution_mode == 'offline'
+        run: echo "Offline mode selected. Tests and validation completed; no exchange API scan was started."
       - name: Upload Excel reports
-        if: always()
+        if: always() && inputs.execution_mode == 'live'
         uses: actions/upload-artifact@v4
         with:
           name: gold-high-quality-reports-${{ github.run_number }}
